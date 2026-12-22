@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0B0B0F" />
+  <title>Admin — My Music</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="ambient-glow ambient-purple" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-blue" aria-hidden="true"></div>
+
+  <div class="app-shell admin-shell">
+    <header class="site-header">
+      <div class="brand">
+        <img
+          src="/assets/logo.png"
+          alt="My Music logo"
+          class="brand-logo"
+          width="48"
+          height="48"
+        />
+        <div class="brand-text">
+          <h1 class="brand-title">My Music</h1>
+          <p class="brand-subtitle">Playlist Admin</p>
+        </div>
+      </div>
+
+      <a href="/" class="back-home-btn admin-home-link">
+        <svg
+          viewBox="0 0 24 24"
+          width="17"
+          height="17"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>View Home</span>
+      </a>
+    </header>
+
+    <main class="admin-main">
+      <!-- Feedback Banner -->
+      <div
+        id="adminNotice"
+        class="notice-banner"
+        data-tone="info"
+        role="status"
+        aria-live="polite"
+        hidden
+      >
+        <svg
+          class="notice-icon"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <p id="adminNoticeMessage" class="notice-message"></p>
+      </div>
+
+      <!-- Create / Edit Playlist Form -->
+      <section class="view-card admin-card" aria-labelledby="formHeading">
+        <div class="admin-card-header">
+          <div>
+            <h2 id="formHeading" class="admin-section-title">Add Playlist</h2>
+            <p class="admin-section-subtitle">
+              Create a playlist name and paste a public or unlisted YouTube playlist link to show it on the Home page.
+            </p>
+          </div>
+        </div>
+
+        <form id="playlistForm" class="admin-form" novalidate>
+          <div class="form-group">
+            <label for="playlistNameInput" class="form-label">Playlist Name</label>
+            <input
+              id="playlistNameInput"
+              name="name"
+              type="text"
+              class="form-input"
+              maxlength="100"
+              placeholder="e.g. Late Night Vibes"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="playlistLinkInput" class="form-label">YouTube Playlist Link</label>
+            <input
+              id="playlistLinkInput"
+              name="playlistLink"
+              type="text"
+              class="form-input"
+              placeholder="https://www.youtube.com/playlist?list=..."
+              autocomplete="off"
+              required
+            />
+            <p class="form-helper">
+              Accepts YouTube playlist URLs, watch URLs with <code>list=</code>, YouTube Music URLs, or a raw playlist ID.
+            </p>
+          </div>
+
+          <div class="form-actions">
+            <button id="submitBtn" type="submit" class="home-play-btn admin-submit-btn">
+              <span id="submitBtnLabel">Add Playlist</span>
+            </button>
+            <button id="cancelEditBtn" type="button" class="admin-secondary-btn" hidden>
+              Cancel Edit
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Saved Playlists List -->
+      <section class="view-card admin-card" aria-labelledby="listHeading">
+        <div class="admin-card-header">
+          <h2 id="listHeading" class="admin-section-title">Saved Playlists</h2>
+          <span id="playlistCount" class="admin-count-badge">0 playlists</span>
+        </div>
+
+        <div id="emptyState" class="admin-empty" hidden>
+          <p class="admin-empty-title">No playlists added yet</p>
+          <p class="admin-empty-subtitle">
+            Use the form above to add your first YouTube playlist.
+          </p>
+        </div>
+
+        <ul id="playlistList" class="admin-playlist-list"></ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-note">My Music Admin &middot; Playlists are stored locally in <code>data/playlists.json</code></p>
+    </footer>
+  </div>
+
+  <script src="/js/admin.js" defer></script>
+</body>
+</html>

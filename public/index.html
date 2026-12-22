@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="My Music — a simple, lightweight single-page YouTube playlist music player." />
+  <meta name="theme-color" content="#0B0B0F" />
+  <title>My Music — Your Music, Your Mood</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="ambient-glow ambient-purple" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-blue" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="brand">
+        <img
+          src="/assets/logo.png"
+          alt="My Music logo"
+          class="brand-logo"
+          width="48"
+          height="48"
+        />
+        <div class="brand-text">
+          <h1 class="brand-title">My Music</h1>
+          <p class="brand-subtitle">Your Music, Your Mood</p>
+        </div>
+      </div>
+
+      <div
+        id="statusBadge"
+        class="status-badge"
+        data-state="loading"
+        role="status"
+        aria-live="polite"
+      >
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">Loading</span>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Shared Notice / Error Banner -->
+      <div
+        id="noticeBanner"
+        class="notice-banner"
+        data-tone="info"
+        role="alert"
+        aria-live="polite"
+        hidden
+      >
+        <svg
+          class="notice-icon"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <p id="noticeMessage" class="notice-message"></p>
+        <button id="retryBtn" type="button" class="retry-btn" hidden>Retry</button>
+      </div>
+
+      <!-- Home View: Playlists added from /satyamadmin -->
+      <section id="homeView" class="home-section" aria-label="Playlists home">
+        <div id="homeEmptyState" class="view-card home-empty-card" hidden>
+          <div class="home-artwork-fallback home-empty-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="40"
+              height="40"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </div>
+          <h2 id="homeEmptyTitle" class="home-empty-title">Loading playlists...</h2>
+          <p id="homeEmptySubtitle" class="home-playlist-author">
+            Preparing your music collection
+          </p>
+        </div>
+
+        <div id="homePlaylistGrid" class="home-playlist-grid"></div>
+      </section>
+
+      <!-- Playing View: Full Music Player -->
+      <section
+        id="playerView"
+        class="view-card player-card"
+        aria-label="Now playing music player"
+        hidden
+      >
+        <div class="player-topbar">
+          <button
+            id="backToHomeBtn"
+            type="button"
+            class="back-home-btn"
+            aria-label="Back to playlist home"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>Home</span>
+          </button>
+          <span id="playerHeaderPlaylist" class="player-header-playlist">YouTube Playlist</span>
+        </div>
+
+        <!-- YouTube Player Stage (remains visible and unobstructed when mounted) -->
+        <section class="player-stage" aria-label="Embedded YouTube player">
+          <div id="playerFrame" class="player-frame">
+            <div id="ytPlayerMount"></div>
+
+            <div id="playerPlaceholder" class="player-placeholder">
+              <div class="placeholder-icon-wrap" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="34"
+                  height="34"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M9 18V5l12-2v13"></path>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+              </div>
+              <p id="placeholderTitle" class="placeholder-title">Preparing your playlist</p>
+              <p id="placeholderSubtitle" class="placeholder-subtitle">
+                Connecting to the YouTube IFrame Player API...
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Track Info / Artwork -->
+        <section class="now-playing" aria-label="Currently playing track">
+          <div class="track-thumb-wrap">
+            <img
+              id="trackThumbnail"
+              class="track-thumbnail"
+              alt="Current track thumbnail"
+              hidden
+            />
+            <div id="trackThumbFallback" class="track-thumb-fallback" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="26"
+                height="26"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+            </div>
+          </div>
+
+          <div class="track-meta">
+            <div class="track-meta-top">
+              <span id="playlistName" class="playlist-name">YouTube Playlist</span>
+              <span id="trackCounter" class="track-counter" hidden>1 / 1</span>
+            </div>
+            <h2 id="trackTitle" class="track-title">Loading playlist...</h2>
+            <p id="trackAuthor" class="track-author">Waiting for YouTube player</p>
+          </div>
+        </section>
+
+        <!-- Progress Bar -->
+        <section class="progress-section" aria-label="Playback progress">
+          <input
+            id="progressSlider"
+            class="range-slider progress-slider"
+            type="range"
+            min="0"
+            max="100"
+            step="0.1"
+            value="0"
+            aria-label="Seek playback position"
+            disabled
+          />
+          <div class="time-row">
+            <span id="currentTime" class="time-label">0:00</span>
+            <span id="totalDuration" class="time-label">0:00</span>
+          </div>
+        </section>
+
+        <!-- Playback Controls -->
+        <section class="controls-section" aria-label="Playback controls">
+          <button
+            id="prevBtn"
+            type="button"
+            class="control-btn"
+            aria-label="Previous song"
+            title="Previous song (P)"
+            disabled
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="19 20 9 12 19 4 19 20"></polygon>
+              <line x1="5" y1="19" x2="5" y2="5"></line>
+            </svg>
+          </button>
+
+          <button
+            id="back10Btn"
+            type="button"
+            class="control-btn seek-btn"
+            aria-label="Backward 10 seconds"
+            title="Backward 10 seconds (Left Arrow)"
+            disabled
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span class="seek-badge" aria-hidden="true">10</span>
+          </button>
+
+          <button
+            id="playPauseBtn"
+            type="button"
+            class="control-btn play-pause-btn"
+            aria-label="Play"
+            title="Play / Pause (Space)"
+            disabled
+          >
+            <svg
+              id="playIcon"
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              fill="currentColor"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <svg
+              id="pauseIcon"
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              fill="currentColor"
+              aria-hidden="true"
+              hidden
+            >
+              <rect x="6" y="4" width="4.5" height="16" rx="1.2"></rect>
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.2"></rect>
+            </svg>
+          </button>
+
+          <button
+            id="stopBtn"
+            type="button"
+            class="control-btn"
+            aria-label="Stop"
+            title="Stop playback"
+            disabled
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <rect x="5" y="5" width="14" height="14" rx="2.5"></rect>
+            </svg>
+          </button>
+
+          <button
+            id="forward10Btn"
+            type="button"
+            class="control-btn seek-btn"
+            aria-label="Forward 10 seconds"
+            title="Forward 10 seconds (Right Arrow)"
+            disabled
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+            <span class="seek-badge" aria-hidden="true">10</span>
+          </button>
+
+          <button
+            id="nextBtn"
+            type="button"
+            class="control-btn"
+            aria-label="Next song"
+            title="Next song (N)"
+            disabled
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+          </button>
+        </section>
+
+        <!-- Volume Controls -->
+        <section class="volume-section" aria-label="Volume controls">
+          <button
+            id="muteBtn"
+            type="button"
+            class="volume-btn"
+            aria-label="Mute"
+            aria-pressed="false"
+            title="Mute / Unmute (M)"
+            disabled
+          >
+            <svg
+              id="volHighIcon"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg
+              id="volLowIcon"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              hidden
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <svg
+              id="volMutedIcon"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              hidden
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <input
+            id="volumeSlider"
+            class="range-slider volume-slider"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="80"
+            aria-label="Volume"
+            disabled
+          />
+
+          <span id="volumeValue" class="volume-value">80%</span>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-note">Powered by the official YouTube IFrame Player API</p>
+      <p class="shortcut-hint">
+        Space: Play/Pause &middot; &larr;/&rarr;: &plusmn;10s &middot; M: Mute &middot; N/P: Next/Prev
+      </p>
+    </footer>
+  </div>
+
+  <script src="/js/script.js" defer></script>
+</body>
+</html>
